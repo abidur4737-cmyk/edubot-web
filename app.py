@@ -16,16 +16,12 @@ import re
 import random
 import os
 from flask import Flask, request, jsonify, render_template
-from datetime import datetime
 
 app = Flask(__name__)
 
 
 # ═══════════════════════════════════════════════════════════════════
 #  RULE BASE
-#  Each rule has a list of regex patterns and possible responses.
-#  The engine tries every pattern in order and returns a random
-#  response from the first matching rule.
 # ═══════════════════════════════════════════════════════════════════
 
 RULES = [
@@ -38,7 +34,7 @@ RULES = [
         ],
         "responses": [
             "Hello! I am EduBot, your CS academic assistant.\n"
-            "Ask me about Python, DBMS, OS, Computer Networks, or Compiler Design!",
+            "Ask me about Python, DBMS, OS, Networks, Compiler Design, or AI!",
             "Hi there! Ready to help. What CS topic can I assist you with?",
             "Hey! Welcome to EduBot. Type 'help' to see all topics.",
         ],
@@ -842,7 +838,6 @@ RULES = [
     {
         "patterns": [r"\bcode\s+gen(er(ation|ator))?\b",
                      r"\btarget\s+(code|language)\b",
-                     r"\bdesign\s+of\s+code\s+gen\b",
                      r"\bissues\s+in\s+code\s+gen\b"],
         "responses": [
             "CODE GENERATION\n"
@@ -872,7 +867,6 @@ RULES = [
     {
         "patterns": [r"\bcommon\s+sub[- ]?expression\b",
                      r"\bdead\s+code\s+elim(ination)?\b",
-                     r"\boptim(ization|isation)\s+of\s+basic\s+block(s)?\b",
                      r"\bconstant\s+fold(ing)?\b", r"\bstrength\s+reduction\b"],
         "responses": [
             "BASIC BLOCK OPTIMISATIONS (using DAG)\n\n"
@@ -894,8 +888,7 @@ RULES = [
             "and replaces inefficient patterns. Examples:\n\n"
             "  LOAD R,a ; STORE R,a  -> remove redundant store\n"
             "  JUMP L1 ; L1:         -> remove unnecessary jump\n"
-            "  x = x + 0             -> eliminate identity operation\n"
-            "  Replace slow ops with faster equivalents\n\n"
+            "  x = x + 0             -> eliminate identity operation\n\n"
             "Run repeatedly until no more improvements.",
         ],
     },
@@ -922,6 +915,581 @@ RULES = [
             "  Unit 3 - SDD, attributes, 3-addr code, DAG, type checking\n"
             "  Unit 4 - Runtime environments, activation records, GC\n"
             "  Unit 5 - Code generation, basic blocks, peephole, data-flow\n"
+            "Ask me about any topic!",
+        ],
+    },
+
+    # ═══════════════════════════════════════════════════════════════
+    #  ARTIFICIAL INTELLIGENCE
+    # ═══════════════════════════════════════════════════════════════
+
+    # ── Unit 1 — Introduction ──────────────────────────────────────
+    {
+        "patterns": [r"\bwhat\s+is\s+(artificial\s+intelligence|ai)\b",
+                     r"\bdefine\s+(artificial\s+intelligence|ai)\b",
+                     r"\bintroduction\s+to\s+(ai|artificial\s+intelligence)\b",
+                     r"\babout\s+(artificial\s+intelligence|ai)\b"],
+        "responses": [
+            "ARTIFICIAL INTELLIGENCE\n"
+            "AI is the science of making machines that can think, learn,\n"
+            "and act intelligently like human beings.\n\n"
+            "Coined by John McCarthy in 1956 at the Dartmouth Conference.\n\n"
+            "Applications:\n"
+            "  Natural Language Processing  - Siri, Google Translate\n"
+            "  Computer Vision              - Face recognition, self-driving cars\n"
+            "  Expert Systems               - Medical diagnosis, chess engines\n"
+            "  Robotics                     - Industrial automation\n"
+            "  Game Playing                 - AlphaGo, Deep Blue",
+        ],
+    },
+    {
+        "patterns": [r"\bturing\s+test\b"],
+        "responses": [
+            "TURING TEST\n"
+            "Proposed by Alan Turing (1950) to measure machine intelligence.\n\n"
+            "Setup:\n"
+            "  A human judge chats (via text) with a human and a machine.\n"
+            "  If the judge cannot reliably tell which is which,\n"
+            "  the machine is said to be intelligent.\n\n"
+            "Criticism: Tests only conversational ability, not true understanding.\n"
+            "Alternative: Rational Agent approach - act to achieve the best outcome.",
+        ],
+    },
+    {
+        "patterns": [r"\brational\s+agent\b", r"\bagent\s+approach\b",
+                     r"\bfour\s+approaches\s+to\s+ai\b"],
+        "responses": [
+            "RATIONAL AGENT APPROACH\n"
+            "A Rational Agent acts to achieve the best expected outcome\n"
+            "given its goals and available information.\n\n"
+            "Four approaches to AI:\n"
+            "  Think humanly    - cognitive modelling approach\n"
+            "  Think rationally - laws of thought approach\n"
+            "  Act humanly      - Turing test approach\n"
+            "  Act rationally   - rational agent approach (most accepted today)\n\n"
+            "Rational agent is preferred because it is\n"
+            "more general and scientifically rigorous.",
+        ],
+    },
+    {
+        "patterns": [r"\bintelligent\s+agent\b", r"\bstructure\s+of\s+agent\b",
+                     r"\bagent\s+and\s+environment\b", r"\bagent\s+type(s)?\b",
+                     r"\bpeas\b"],
+        "responses": [
+            "INTELLIGENT AGENTS\n"
+            "An agent perceives its environment via SENSORS\n"
+            "and acts via ACTUATORS.\n\n"
+            "PEAS Description (Task Environment):\n"
+            "  P - Performance measure\n"
+            "  E - Environment\n"
+            "  A - Actuators\n"
+            "  S - Sensors\n\n"
+            "Types of Agents:\n"
+            "  Simple Reflex      - acts only on current percept\n"
+            "  Model-Based Reflex - maintains internal world model\n"
+            "  Goal-Based         - acts to achieve goals\n"
+            "  Utility-Based      - maximises a utility function\n"
+            "  Learning Agent     - improves performance over time\n\n"
+            "Environment properties:\n"
+            "  Observable / Deterministic / Episodic / Static / Discrete",
+        ],
+    },
+
+    # ── Unit 2 — Problem Solving and Search ───────────────────────
+    {
+        "patterns": [r"\bproblem\s+characteristic(s)?\b",
+                     r"\bproduction\s+system\b",
+                     r"\bcontrol\s+strateg(y|ies)\b"],
+        "responses": [
+            "PROBLEM CHARACTERISTICS & PRODUCTION SYSTEMS\n\n"
+            "Problem Characteristics:\n"
+            "  Decomposable           - can be split into subproblems\n"
+            "  Ignorable/Recoverable  - steps can be ignored or undone\n"
+            "  Predictable            - outcome is certain\n"
+            "  Good solution defined  - absolute or relative\n\n"
+            "Production System:\n"
+            "  A set of IF-THEN rules + working memory + control strategy.\n\n"
+            "Control Strategies:\n"
+            "  Irrevocable  - no backtracking\n"
+            "  Backtracking - undo and try another path",
+        ],
+    },
+    {
+        "patterns": [r"\bbreadth\s*[- ]?\s*first\s+search\b", r"\bbfs\b"],
+        "responses": [
+            "BREADTH FIRST SEARCH (BFS)\n"
+            "Explores all nodes at depth d before depth d+1.\n"
+            "Uses a QUEUE (FIFO).\n\n"
+            "Properties:\n"
+            "  Complete  : Yes (finds solution if one exists)\n"
+            "  Optimal   : Yes (finds shallowest solution)\n"
+            "  Time      : O(b^d)  b=branching factor, d=depth\n"
+            "  Space     : O(b^d)  stores all frontier nodes\n\n"
+            "Best when: solution is shallow, memory is not a constraint.",
+        ],
+    },
+    {
+        "patterns": [r"\bdepth\s*[- ]?\s*first\s+search\b", r"\bdfs\b"],
+        "responses": [
+            "DEPTH FIRST SEARCH (DFS)\n"
+            "Explores as deep as possible before backtracking.\n"
+            "Uses a STACK (LIFO).\n\n"
+            "Properties:\n"
+            "  Complete  : No (may get stuck in infinite loops)\n"
+            "  Optimal   : No\n"
+            "  Time      : O(b^m)  m = max depth\n"
+            "  Space     : O(b*m)  only stores current path\n\n"
+            "Advantage: Very memory efficient compared to BFS.",
+        ],
+    },
+    {
+        "patterns": [r"\bhill\s*[- ]?\s*climbing\b"],
+        "responses": [
+            "HILL CLIMBING\n"
+            "A local search that always moves to the neighbour\n"
+            "with the highest heuristic value (greedy).\n\n"
+            "Variations:\n"
+            "  Simple Hill Climbing     - first better neighbour\n"
+            "  Steepest Ascent          - best among all neighbours\n"
+            "  Stochastic Hill Climbing - random better neighbour\n"
+            "  Simulated Annealing      - allows occasional worse moves\n\n"
+            "Problems:\n"
+            "  Local maxima  - stuck at non-global peak\n"
+            "  Plateau       - flat region, no uphill move\n"
+            "  Ridge         - narrow peak hard to navigate",
+        ],
+    },
+    {
+        "patterns": [r"\bbest\s*[- ]?\s*first\s+search\b"],
+        "responses": [
+            "BEST FIRST SEARCH\n"
+            "Uses a heuristic h(n) to expand the most promising node first.\n"
+            "Uses a PRIORITY QUEUE ordered by h(n).\n\n"
+            "  Greedy Best-First - expands node closest to goal (by h(n))\n"
+            "    Fast but not optimal.\n\n"
+            "  A* Algorithm      - uses f(n) = g(n) + h(n)\n"
+            "    g(n) = cost so far, h(n) = estimated cost to goal\n"
+            "    Optimal and complete if h(n) is admissible.",
+        ],
+    },
+    {
+        "patterns": [r"\ba\*\b", r"\ba\s+star\b", r"\ba\*\s+algorithm\b"],
+        "responses": [
+            "A* ALGORITHM\n"
+            "Most widely used informed search algorithm.\n\n"
+            "Evaluation function: f(n) = g(n) + h(n)\n"
+            "  g(n) - actual cost from start to node n\n"
+            "  h(n) - heuristic estimate from n to goal\n"
+            "  f(n) - estimated total cost through n\n\n"
+            "Properties:\n"
+            "  Complete : Yes\n"
+            "  Optimal  : Yes, if h(n) is admissible\n"
+            "             (never overestimates true cost)\n\n"
+            "Admissible heuristic example:\n"
+            "  Straight-line distance for route-finding.",
+        ],
+    },
+    {
+        "patterns": [r"\bheuristic(s)?\b", r"\bheuristic\s+search\b",
+                     r"\badmissible\b"],
+        "responses": [
+            "HEURISTICS IN AI SEARCH\n"
+            "A heuristic h(n) estimates the cost from node n to goal.\n\n"
+            "Admissible Heuristic:\n"
+            "  h(n) never overestimates the true cost.\n"
+            "  Guarantees A* finds the optimal solution.\n\n"
+            "Consistent (Monotone) Heuristic:\n"
+            "  h(n) <= cost(n, n') + h(n') for every successor n'.\n"
+            "  Stronger than admissibility.\n\n"
+            "Common heuristics:\n"
+            "  Manhattan distance - grid-based problems\n"
+            "  Euclidean distance - route finding\n"
+            "  Misplaced tiles    - 8-puzzle",
+        ],
+    },
+    {
+        "patterns": [r"\bconstraint\s+satisfaction\b", r"\bcsp\b"],
+        "responses": [
+            "CONSTRAINT SATISFACTION PROBLEM (CSP)\n"
+            "Find values for variables that satisfy all constraints.\n\n"
+            "Components:\n"
+            "  Variables   - X1, X2, ..., Xn\n"
+            "  Domains     - possible values for each variable\n"
+            "  Constraints - restrictions on value combinations\n\n"
+            "Examples: Map colouring, Sudoku, N-Queens.\n\n"
+            "Techniques:\n"
+            "  Backtracking search\n"
+            "  Forward checking\n"
+            "  Arc consistency (AC-3)",
+        ],
+    },
+    {
+        "patterns": [r"\bmeans[- ]end\s+analysis\b"],
+        "responses": [
+            "MEANS-END ANALYSIS\n"
+            "Reduces the difference between current state and goal state.\n\n"
+            "Steps:\n"
+            "  1. Compare current state with goal state\n"
+            "  2. Find the biggest difference\n"
+            "  3. Find an operator that reduces that difference\n"
+            "  4. Apply the operator (or achieve preconditions first)\n"
+            "  5. Repeat until goal is reached\n\n"
+            "Used in GPS (General Problem Solver) by Newell and Simon.",
+        ],
+    },
+    {
+        "patterns": [r"\bgame\s+playing\b", r"\bmin[- ]max\b", r"\bminimax\b"],
+        "responses": [
+            "GAME PLAYING AND MIN-MAX ALGORITHM\n"
+            "Used for two-player zero-sum games (chess, tic-tac-toe).\n\n"
+            "Min-Max Algorithm:\n"
+            "  MAX player - tries to MAXIMISE the score (our agent)\n"
+            "  MIN player - tries to MINIMISE the score (opponent)\n\n"
+            "  1. Build game tree to terminal states\n"
+            "  2. Assign utility values to terminal states\n"
+            "  3. Back-propagate:\n"
+            "       MAX nodes take the maximum child value\n"
+            "       MIN nodes take the minimum child value\n"
+            "  4. Root value is the best achievable score\n\n"
+            "Problem: Exponential tree size O(b^d).",
+        ],
+    },
+    {
+        "patterns": [r"\balpha[- ]beta\b", r"\balpha\s+beta\s+prun(ing)?\b"],
+        "responses": [
+            "ALPHA-BETA PRUNING\n"
+            "Optimisation of Min-Max that prunes branches that\n"
+            "cannot affect the final decision.\n\n"
+            "Two values maintained:\n"
+            "  Alpha (α) - best value MAX can guarantee (starts -inf)\n"
+            "  Beta  (β) - best value MIN can guarantee (starts +inf)\n\n"
+            "Pruning rules:\n"
+            "  At MIN node: if node value <= alpha -> prune (alpha cutoff)\n"
+            "  At MAX node: if node value >= beta  -> prune (beta cutoff)\n\n"
+            "Benefit: Reduces nodes searched from O(b^d) to O(b^(d/2)).",
+        ],
+    },
+
+    # ── Unit 3 — Knowledge Representation ─────────────────────────
+    {
+        "patterns": [r"\bfirst\s+order\s+predicate\s+logic\b", r"\bfopl\b",
+                     r"\bpredicate\s+logic\b"],
+        "responses": [
+            "FIRST ORDER PREDICATE LOGIC (FOPL)\n"
+            "Extends propositional logic with objects and relations.\n\n"
+            "Components:\n"
+            "  Constants   - specific objects: John, 3\n"
+            "  Variables   - x, y, z\n"
+            "  Predicates  - relations: Loves(John, Mary)\n"
+            "  Functions   - FatherOf(John)\n"
+            "  Quantifiers - For All (for all x), There Exists (exists x)\n"
+            "  Connectives - AND, OR, NOT, IMPLIES\n\n"
+            "Example:\n"
+            "  All humans are mortal:\n"
+            "  ForAll x: Human(x) => Mortal(x)",
+        ],
+    },
+    {
+        "patterns": [r"\bresolution\s+principle\b", r"\bresolution\s+in\s+ai\b"],
+        "responses": [
+            "RESOLUTION PRINCIPLE\n"
+            "A rule of inference for automated theorem proving.\n\n"
+            "Steps:\n"
+            "  1. Convert all statements to Conjunctive Normal Form (CNF)\n"
+            "  2. Negate the goal (proof by contradiction)\n"
+            "  3. Apply resolution rule:\n"
+            "     From (P OR Q) and (NOT P OR R) derive (Q OR R)\n"
+            "  4. Repeat until empty clause is derived\n"
+            "     -> contradiction found -> original goal is proved\n\n"
+            "Resolution is both sound and complete for FOL.",
+        ],
+    },
+    {
+        "patterns": [r"\bunification\b"],
+        "responses": [
+            "UNIFICATION\n"
+            "Making two logical expressions identical by substituting variables.\n\n"
+            "Example:\n"
+            "  Loves(x, Mary) and Loves(John, y)\n"
+            "  Unifier: {x/John, y/Mary}\n"
+            "  Result : Loves(John, Mary)\n\n"
+            "Most General Unifier (MGU): the most general substitution\n"
+            "that makes two expressions identical.\n\n"
+            "Used in Prolog and automated reasoning systems.",
+        ],
+    },
+    {
+        "patterns": [r"\bsemantic\s+net(work)?\b", r"\bsemantic\s+nets\b"],
+        "responses": [
+            "SEMANTIC NETWORKS\n"
+            "A graph-based knowledge representation.\n\n"
+            "  Nodes - represent objects or concepts\n"
+            "  Edges - represent relationships between them\n\n"
+            "Common relation types:\n"
+            "  IS-A    - inheritance: Dog IS-A Animal\n"
+            "  HAS-A   - composition: Dog HAS-A Tail\n"
+            "  PART-OF - parthood relationship\n\n"
+            "Supports property inheritance: properties of Animal\n"
+            "are automatically inherited by Dog.\n\n"
+            "Limitation: Difficult to represent rules and uncertainty.",
+        ],
+    },
+    {
+        "patterns": [r"\bconceptual\s+dependenc(y|ies)\b"],
+        "responses": [
+            "CONCEPTUAL DEPENDENCY (CD)\n"
+            "Developed by Schank (1972) for representing sentence meaning.\n\n"
+            "Based on primitive acts (ACTs):\n"
+            "  ATRANS  - transfer of abstract object (give, take)\n"
+            "  PTRANS  - physical transfer (go, move)\n"
+            "  MTRANS  - transfer of mental information (tell, read)\n"
+            "  MBUILD  - build new mental information (decide, imagine)\n"
+            "  INGEST  - take in substance (eat, drink)\n\n"
+            "Goal: language-independent meaning representation.\n"
+            "Two sentences with the same meaning -> same CD structure.",
+        ],
+    },
+    {
+        "patterns": [r"\bframe(s)?\s+(in\s+ai|representation)\b",
+                     r"\bscript(s)?\s+in\s+ai\b"],
+        "responses": [
+            "FRAMES AND SCRIPTS\n\n"
+            "Frames (Minsky, 1975):\n"
+            "  Data structures for stereotyped situations.\n"
+            "  A frame has SLOTS (attributes) and FILLERS (values).\n"
+            "  Example: Car frame\n"
+            "    Make   : Toyota\n"
+            "    Colour : Red\n"
+            "    Wheels : 4\n"
+            "  Supports default values and inheritance.\n\n"
+            "Scripts (Schank and Abelson):\n"
+            "  Represent a stereotyped sequence of events.\n"
+            "  Example: Restaurant script\n"
+            "    Enter -> Sit -> Order -> Eat -> Pay -> Leave",
+        ],
+    },
+    {
+        "patterns": [r"\bproduction\s+rule(s)?\b", r"\brule[- ]based\s+system\b"],
+        "responses": [
+            "PRODUCTION RULES\n"
+            "Knowledge represented as IF-THEN rules.\n\n"
+            "Format: IF <condition> THEN <action>\n\n"
+            "Example:\n"
+            "  IF temperature > 100 AND pressure > 50\n"
+            "  THEN activate_alarm\n\n"
+            "Components:\n"
+            "  Rule base        - set of all IF-THEN rules\n"
+            "  Working memory   - current facts\n"
+            "  Inference engine - applies rules\n\n"
+            "Chaining strategies:\n"
+            "  Forward chaining  - data-driven (facts -> conclusions)\n"
+            "  Backward chaining - goal-driven (goal -> required facts)\n\n"
+            "Used in expert systems: MYCIN, XCON.",
+        ],
+    },
+    {
+        "patterns": [r"\bconceptual\s+graph(s)?\b"],
+        "responses": [
+            "CONCEPTUAL GRAPHS\n"
+            "A logic-based knowledge representation by John Sowa (1976).\n\n"
+            "Two types of nodes:\n"
+            "  Concept nodes   - represent objects or situations\n"
+            "  Relation nodes  - represent relationships\n\n"
+            "Example: 'A cat is on a mat'\n"
+            "  [Cat] -> (On) -> [Mat]\n\n"
+            "Can be mapped to and from FOPL.\n"
+            "More readable than pure logic for complex knowledge.",
+        ],
+    },
+    {
+        "patterns": [r"\bprolog\b", r"\bprogramming\s+in\s+logic\b"],
+        "responses": [
+            "PROLOG (Programming in Logic)\n"
+            "A logic programming language based on First Order Logic.\n\n"
+            "Key concepts:\n"
+            "  Facts   - parent(tom, bob).\n"
+            "  Rules   - grandparent(X,Z) :- parent(X,Y), parent(Y,Z).\n"
+            "  Queries - ?- grandparent(tom, ann).\n\n"
+            "Execution: SLD resolution with automatic backtracking.\n\n"
+            "Features:\n"
+            "  Pattern matching via unification\n"
+            "  Automatic backtracking\n"
+            "  Built-in list processing\n"
+            "  Declarative programming style",
+        ],
+    },
+
+    # ── Unit 4 — Uncertainty and Inconsistencies ──────────────────
+    {
+        "patterns": [r"\btruth\s+maintenance\b", r"\btms\b"],
+        "responses": [
+            "TRUTH MAINTENANCE SYSTEM (TMS)\n"
+            "Manages beliefs and their justifications in a knowledge base.\n\n"
+            "When new information contradicts old beliefs,\n"
+            "the TMS identifies which beliefs to retract\n"
+            "and maintains consistency automatically.\n\n"
+            "Types:\n"
+            "  JTMS - Justification-based TMS\n"
+            "         tracks WHY each belief is held\n"
+            "  ATMS - Assumption-based TMS\n"
+            "         tracks WHICH assumptions support each belief\n\n"
+            "Used in: Planning systems, diagnosis systems.",
+        ],
+    },
+    {
+        "patterns": [r"\bdefault\s+reasoning\b", r"\bnon[- ]monotonic\s+reasoning\b"],
+        "responses": [
+            "DEFAULT REASONING\n"
+            "Reasoning with incomplete information using defaults.\n\n"
+            "Default: 'In the absence of evidence to the contrary, assume X.'\n\n"
+            "Example:\n"
+            "  Default   : Birds fly.\n"
+            "  Fact      : Tweety is a bird.\n"
+            "  Conclusion: Tweety flies. (by default)\n"
+            "  Exception : Tweety is a penguin -> retract conclusion.\n\n"
+            "Non-monotonic reasoning:\n"
+            "  Adding new facts CAN REDUCE conclusions.\n"
+            "  Classical logic is monotonic (adding facts only adds conclusions).",
+        ],
+    },
+    {
+        "patterns": [r"\bprobabilistic\s+reasoning\b", r"\buncertainty\s+in\s+ai\b"],
+        "responses": [
+            "PROBABILISTIC REASONING\n"
+            "Handles uncertainty using probability theory.\n\n"
+            "Why needed?\n"
+            "  Real-world knowledge is often incomplete or uncertain.\n"
+            "  Example: 'It will probably rain tomorrow.'\n\n"
+            "Key concepts:\n"
+            "  Prior probability  P(A)   - before observing evidence\n"
+            "  Posterior prob.    P(A|E) - after observing evidence E\n"
+            "  Joint probability  P(A AND B)\n"
+            "  Conditional prob.  P(A|B) = P(A AND B) / P(B)\n\n"
+            "Tool: Bayesian networks model dependencies between variables.",
+        ],
+    },
+    {
+        "patterns": [r"\bbayes(ian)?\s*(theorem|inference|network|probability)?\b"],
+        "responses": [
+            "BAYESIAN PROBABILISTIC INFERENCE\n"
+            "Based on Bayes' Theorem:\n\n"
+            "  P(H|E) = P(E|H) * P(H) / P(E)\n\n"
+            "  P(H)   - Prior: probability of hypothesis before evidence\n"
+            "  P(E|H) - Likelihood: P(evidence) given hypothesis is true\n"
+            "  P(H|E) - Posterior: updated probability after evidence\n"
+            "  P(E)   - Normalising constant (total probability of evidence)\n\n"
+            "Bayesian Network:\n"
+            "  A DAG where nodes = random variables,\n"
+            "  edges = conditional dependencies.\n"
+            "  Used for: medical diagnosis, spam filtering, prediction.",
+        ],
+    },
+    {
+        "patterns": [r"\bpossible\s+world(s)?\b"],
+        "responses": [
+            "POSSIBLE WORLD REPRESENTATIONS\n"
+            "Used to reason about uncertainty and modal logic.\n\n"
+            "A possible world is a complete description of how\n"
+            "things could be (not necessarily how they are).\n\n"
+            "Applications:\n"
+            "  Modal Logic  - 'It is POSSIBLE that P'\n"
+            "               - 'It is NECESSARY that P'\n"
+            "  Belief       - what an agent believes might be true\n"
+            "  Knowledge    - what is known vs. what is merely possible\n\n"
+            "Kripke Semantics: a set of worlds W with\n"
+            "accessibility relations between worlds.",
+        ],
+    },
+
+    # ── Unit 5 — Natural Language Processing ──────────────────────
+    {
+        "patterns": [r"\bnatural\s+language\s+processing\b", r"\bnlp\b",
+                     r"\bunderstanding\s+natural\s+language\b"],
+        "responses": [
+            "NATURAL LANGUAGE PROCESSING (NLP)\n"
+            "Enables computers to understand and generate human language.\n\n"
+            "Levels of NLP:\n"
+            "  Phonological  - sound patterns\n"
+            "  Morphological - word structure (roots, affixes)\n"
+            "  Syntactic     - sentence structure (parsing)\n"
+            "  Semantic      - meaning of words and sentences\n"
+            "  Pragmatic     - context and intent\n\n"
+            "Applications:\n"
+            "  Machine Translation, Chatbots, Sentiment Analysis,\n"
+            "  Speech Recognition, Question Answering",
+        ],
+    },
+    {
+        "patterns": [r"\bparsing\s+technique(s)?\b",
+                     r"\btop[- ]down\s+pars(ing|er)\b"],
+        "responses": [
+            "PARSING TECHNIQUES IN NLP\n"
+            "Parsing determines the syntactic structure of a sentence.\n\n"
+            "Top-Down Parsing:\n"
+            "  Starts from S (start symbol), expands rules\n"
+            "  until terminals match the input words.\n"
+            "  Problem: may waste time on wrong expansions.\n\n"
+            "Bottom-Up Parsing:\n"
+            "  Starts from input words, reduces using grammar rules\n"
+            "  until the start symbol S is reached.\n\n"
+            "Chart Parsing:\n"
+            "  Efficient dynamic programming approach.\n"
+            "  Uses a chart (table) to store partial parses,\n"
+            "  avoiding redundant computation.",
+        ],
+    },
+    {
+        "patterns": [r"\btransformational\s+grammar\b"],
+        "responses": [
+            "CONTEXT-FREE AND TRANSFORMATIONAL GRAMMARS\n\n"
+            "Context-Free Grammar (CFG) in NLP:\n"
+            "  Rules: S -> NP VP,  NP -> Det N,  VP -> V NP\n"
+            "  Basis for most syntactic parsers.\n\n"
+            "Transformational Grammar (Chomsky):\n"
+            "  Two levels:\n"
+            "    Deep structure    - underlying logical meaning\n"
+            "    Surface structure - actual sentence form\n"
+            "  Transformations map deep to surface structure.\n"
+            "  Example: Active -> Passive voice transformation.\n"
+            "  'The cat chased the mouse' ->\n"
+            "  'The mouse was chased by the cat'",
+        ],
+    },
+    {
+        "patterns": [r"\brecursive\s+transition\s+net(work)?\b", r"\brtn\b",
+                     r"\baugmented\s+transition\s+net(work)?\b", r"\batn\b"],
+        "responses": [
+            "TRANSITION NETWORKS IN NLP\n\n"
+            "Recursive Transition Network (RTN):\n"
+            "  A finite automaton extended to allow recursive calls.\n"
+            "  Each arc can call another network (like a subroutine).\n"
+            "  Equivalent to CFG; used for syntactic parsing.\n\n"
+            "Augmented Transition Network (ATN):\n"
+            "  RTN extended with REGISTERS to store grammatical info.\n"
+            "  Registers hold: subject, object, tense, number, etc.\n"
+            "  Can handle: passives, questions, relative clauses.\n"
+            "  More powerful than simple CFG parsers.\n"
+            "  Widely used in early NLP systems.",
+        ],
+    },
+
+    # ── AI Overview ────────────────────────────────────────────────
+    {
+        "patterns": [r"\bartificial\s+intelligence\b"],
+        "responses": [
+            "ARTIFICIAL INTELLIGENCE TOPICS I KNOW\n"
+            "  Unit 1 - Intro, Turing Test, Rational Agent,\n"
+            "           Intelligent Agents, PEAS\n"
+            "  Unit 2 - BFS, DFS, Hill Climbing, Best First Search,\n"
+            "           A*, CSP, Means-End Analysis,\n"
+            "           Min-Max, Alpha-Beta Pruning\n"
+            "  Unit 3 - FOPL, Resolution, Unification,\n"
+            "           Semantic Nets, CD, Frames, Scripts,\n"
+            "           Production Rules, Conceptual Graphs, Prolog\n"
+            "  Unit 4 - TMS, Default Reasoning, Probabilistic\n"
+            "           Reasoning, Bayesian Inference, Possible Worlds\n"
+            "  Unit 5 - NLP, Parsing, Transformational Grammar,\n"
+            "           RTN, ATN\n"
             "Ask me about any topic!",
         ],
     },
@@ -956,11 +1524,12 @@ RULES = [
                      r"\byour\s+topic\b", r"\bhelp\b"],
         "responses": [
             "TOPICS I CAN HELP WITH\n"
-            "  Python           - syntax, OOP, data structures, functions\n"
-            "  DBMS             - SQL, normalization, transactions, keys\n"
-            "  Operating Systems- scheduling, memory, deadlock\n"
-            "  Computer Networks- OSI, TCP/IP, DNS, HTTP\n"
-            "  Compiler Design  - phases, lexing, parsing, SDT, code gen\n\n"
+            "  Python                  - syntax, OOP, data structures\n"
+            "  DBMS                    - SQL, normalization, transactions\n"
+            "  Operating Systems       - scheduling, memory, deadlock\n"
+            "  Computer Networks       - OSI, TCP/IP, DNS, HTTP\n"
+            "  Compiler Design         - phases, lexing, parsing, code gen\n"
+            "  Artificial Intelligence - search, knowledge rep, NLP\n\n"
             "Just type your question!",
         ],
     },
@@ -990,7 +1559,7 @@ RULES = [
 
 
 # ═══════════════════════════════════════════════════════════════════
-#  CORE ENGINE  (unchanged from original)
+#  CORE ENGINE
 # ═══════════════════════════════════════════════════════════════════
 
 def get_response(user_input: str) -> str:
@@ -1005,7 +1574,7 @@ def get_response(user_input: str) -> str:
     return (
         "I am not sure about that.\n"
         "I specialise in Python, DBMS, Operating Systems,\n"
-        "Computer Networks, and Compiler Design.\n"
+        "Computer Networks, Compiler Design, and AI.\n"
         "Type 'help' to see what I can do!"
     )
 
@@ -1037,6 +1606,4 @@ def chat():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    # debug=True only for local development
-    # On Render / production, gunicorn calls app directly
     app.run(host="0.0.0.0", port=port, debug=True)
