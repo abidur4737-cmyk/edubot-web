@@ -3,528 +3,775 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>EduBot — CS Academic Assistant | PDUAM</title>
+<title>EduBot</title>
+
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"/>
+
 <style>
-/* ── RESET & VARIABLES ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
-  --bg:         #060d1a;
-  --panel:      #0b1628;
-  --card:       #0f1e35;
-  --border:     #162338;
-  --border2:    #1e3050;
-  --accent:     #00c8ff;
-  --accent-dim: rgba(0,200,255,0.12);
-  --accent-glow:rgba(0,200,255,0.25);
-  --green:      #00e5a0;
-  --green-dim:  rgba(0,229,160,0.1);
-  --user-clr:   #b8c8ff;
-  --user-dim:   rgba(100,120,255,0.1);
-  --user-bdr:   rgba(100,120,255,0.25);
-  --bot-clr:    #7ee8fa;
-  --bot-dim:    rgba(0,200,255,0.07);
-  --bot-bdr:    rgba(0,200,255,0.2);
-  --text:       #c8d8e8;
-  --muted:      #3a5070;
-  --muted2:     #506888;
-  --danger:     #ff5e7a;
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
 }
 
-html, body {
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Rajdhani', sans-serif;
-  overflow: hidden;
+:root{
+--bg:#020817;
+--panel:#071120;
+--card:#0d1b31;
+--border:#14304d;
+--accent:#00c8ff;
+--accent2:#00e5ff;
+--text:#d9f6ff;
+--muted:#4e7090;
+--green:#00ffae;
 }
 
-/* ── SCANLINE OVERLAY ── */
-body::after {
-  content: '';
-  position: fixed; inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0,0,0,0.03) 2px,
-    rgba(0,0,0,0.03) 4px
-  );
-  pointer-events: none;
-  z-index: 999;
+html,body{
+height:100%;
+overflow:hidden;
+font-family:'Rajdhani',sans-serif;
+background:
+radial-gradient(circle at top, rgba(0,200,255,.12), transparent 30%),
+linear-gradient(180deg,#020817,#07101d);
+color:var(--text);
 }
 
-/* ── LAYOUT ── */
-#app {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  height: 100vh;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 12px;
+/* APP */
+
+#app{
+height:100vh;
+display:grid;
+grid-template-rows:auto auto 1fr auto;
+max-width:980px;
+margin:auto;
+padding:10px;
 }
 
-/* ── HEADER ── */
-header {
-  padding: 14px 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border-bottom: 1px solid var(--border2);
+/* HEADER */
+
+header{
+display:flex;
+align-items:center;
+gap:12px;
+padding:8px 0 14px;
+border-bottom:1px solid rgba(0,200,255,.12);
 }
 
-.logo {
-  width: 46px; height: 46px;
-  background: linear-gradient(135deg, #0080c8, #00c8ff);
-  border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 15px; font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-  box-shadow: 0 0 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
-  position: relative;
-}
-.logo::after {
-  content: '';
-  position: absolute; inset: -1px;
-  border-radius: 13px;
-  border: 1px solid rgba(0,200,255,0.4);
-}
-
-.header-text { flex: 1; min-width: 0; }
-
-.header-title {
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 22px; font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-shadow: 0 0 20px var(--accent-glow);
+.logo{
+width:50px;
+height:50px;
+border-radius:14px;
+background:linear-gradient(135deg,#00a6ff,#00d9ff);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:18px;
+font-weight:700;
+font-family:'JetBrains Mono',monospace;
+box-shadow:
+0 0 25px rgba(0,200,255,.45),
+inset 0 1px 0 rgba(255,255,255,.3);
+color:white;
+flex-shrink:0;
 }
 
-.header-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--muted2);
-  letter-spacing: 0.04em;
-  margin-top: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.header-info{
+flex:1;
+min-width:0;
 }
 
-.header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-
-.status {
-  display: flex; align-items: center; gap: 6px;
-  padding: 5px 12px;
-  background: var(--green-dim);
-  border: 1px solid rgba(0,229,160,0.2);
-  border-radius: 20px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--green);
-  letter-spacing: 0.05em;
-}
-.status-dot {
-  width: 6px; height: 6px;
-  background: var(--green);
-  border-radius: 50%;
-  box-shadow: 0 0 8px var(--green);
-  animation: blink 2s ease-in-out infinite;
-}
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-/* ── SUBJECT TABS ── */
-.tabs {
-  display: flex; gap: 6px;
-  padding: 10px 0 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-bottom: 1px solid var(--border);
-}
-.tabs::-webkit-scrollbar { display: none; }
-
-.tab {
-  padding: 5px 14px;
-  background: var(--card);
-  border: 1px solid var(--border2);
-  border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--muted2);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.18s;
-  letter-spacing: 0.04em;
-}
-.tab:hover, .tab.active {
-  background: var(--accent-dim);
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 10px var(--accent-dim);
+.header-title{
+font-size:28px;
+font-weight:700;
+letter-spacing:.12em;
+color:var(--accent);
+text-shadow:0 0 20px rgba(0,200,255,.4);
 }
 
-/* ── CHAT AREA ── */
-#chat {
-  overflow-y: auto;
-  padding: 16px 0 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  scroll-behavior: smooth;
-}
-#chat::-webkit-scrollbar { width: 3px; }
-#chat::-webkit-scrollbar-track { background: transparent; }
-#chat::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-
-/* ── MESSAGES ── */
-.msg {
-  display: flex;
-  flex-direction: column;
-  max-width: 78%;
-  animation: slideIn 0.22s cubic-bezier(.22,.68,0,1.2) forwards;
-  opacity: 0;
-}
-@keyframes slideIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0)   scale(1); }
+.header-meta{
+font-size:10px;
+font-family:'JetBrains Mono',monospace;
+color:#4f6b87;
+margin-top:3px;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
 }
 
-.msg.user { align-self: flex-end; align-items: flex-end; }
-.msg.bot  { align-self: flex-start; align-items: flex-start; }
-
-.msg-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  margin-bottom: 4px;
-  padding: 0 4px;
-}
-.msg.user .msg-meta { color: #8898dd; }
-.msg.bot  .msg-meta { color: #4a9eb8; }
-
-.bubble {
-  padding: 11px 15px;
-  border-radius: 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.msg.user .bubble {
-  background: var(--user-dim);
-  border: 1px solid var(--user-bdr);
-  color: var(--user-clr);
-  border-bottom-right-radius: 4px;
-}
-.msg.bot .bubble {
-  background: var(--bot-dim);
-  border: 1px solid var(--bot-bdr);
-  color: var(--bot-clr);
-  border-bottom-left-radius: 4px;
+.status{
+padding:6px 12px;
+border-radius:30px;
+background:rgba(0,255,170,.08);
+border:1px solid rgba(0,255,170,.2);
+display:flex;
+align-items:center;
+gap:6px;
+font-size:10px;
+font-family:'JetBrains Mono',monospace;
+color:var(--green);
 }
 
-/* ── TYPING INDICATOR ── */
-#typing {
-  display: none;
-  align-self: flex-start;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 4px;
-}
-#typing.show { display: flex; }
-.typing-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px; color: #4a9eb8;
-  letter-spacing: 0.06em;
-  padding: 0 4px;
-}
-.typing-bubble {
-  background: var(--bot-dim);
-  border: 1px solid var(--bot-bdr);
-  border-radius: 12px;
-  border-bottom-left-radius: 4px;
-  padding: 12px 18px;
-  display: flex; gap: 6px; align-items: center;
-}
-.typing-bubble span {
-  width: 6px; height: 6px;
-  background: var(--accent);
-  border-radius: 50%;
-  animation: typeBounce 1.3s ease-in-out infinite;
-  opacity: 0.6;
-}
-.typing-bubble span:nth-child(2) { animation-delay: 0.18s; }
-.typing-bubble span:nth-child(3) { animation-delay: 0.36s; }
-@keyframes typeBounce {
-  0%,60%,100% { transform: translateY(0); opacity: 0.6; }
-  30%          { transform: translateY(-7px); opacity: 1; }
+.dot{
+width:7px;
+height:7px;
+border-radius:50%;
+background:var(--green);
+box-shadow:0 0 12px var(--green);
+animation:pulse 1.6s infinite;
 }
 
-/* ── INPUT AREA ── */
-footer {
-  padding: 10px 0 14px;
-  border-top: 1px solid var(--border2);
+@keyframes pulse{
+0%,100%{opacity:1}
+50%{opacity:.4}
 }
 
-.quick-chips {
-  display: flex; gap: 6px;
-  overflow-x: auto; scrollbar-width: none;
-  margin-bottom: 10px;
-  padding-bottom: 2px;
-}
-.quick-chips::-webkit-scrollbar { display: none; }
+/* SUBJECT BOXES */
 
-.chip {
-  padding: 4px 12px;
-  background: var(--card);
-  border: 1px solid var(--border2);
-  border-radius: 20px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--muted2);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s;
-  flex-shrink: 0;
-}
-.chip:hover {
-  background: var(--accent-dim);
-  border-color: var(--accent);
-  color: var(--accent);
+.tabs{
+display:flex;
+gap:10px;
+padding:14px 0;
+overflow-x:auto;
+scrollbar-width:none;
 }
 
-.input-row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-end;
+.tabs::-webkit-scrollbar{
+display:none;
 }
 
-.textarea-wrap {
-  flex: 1;
-  background: var(--panel);
-  border: 1px solid var(--border2);
-  border-radius: 10px;
-  overflow: hidden;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.textarea-wrap:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-dim);
-}
-
-#input {
-  width: 100%;
-  min-height: 46px;
-  max-height: 130px;
-  background: transparent;
-  border: none; outline: none;
-  color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  padding: 13px 15px;
-  resize: none;
-  line-height: 1.5;
-}
-#input::placeholder { color: var(--muted); }
-
-#send {
-  width: 46px; height: 46px;
-  background: linear-gradient(135deg, #0090c8, var(--accent));
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.15s, box-shadow 0.2s, opacity 0.15s;
-  box-shadow: 0 0 16px var(--accent-glow);
-}
-#send:hover  { transform: scale(1.06); box-shadow: 0 0 24px var(--accent-glow); }
-#send:active { transform: scale(0.95); }
-#send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-#send svg { width: 18px; height: 18px; fill: #fff; }
-
-.footer-hint {
-  text-align: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: var(--muted);
-  margin-top: 8px;
-  letter-spacing: 0.05em;
+.tab{
+min-width:88px;
+height:78px;
+border-radius:18px;
+background:linear-gradient(180deg,#0d1c34,#0a1527);
+border:1px solid rgba(0,200,255,.15);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+transition:.25s;
+flex-shrink:0;
 }
 
-/* ── RESPONSIVE ── */
-@media (max-width: 600px) {
-  .header-meta { display: none; }
-  .msg { max-width: 90%; }
-  .bubble { font-size: 11px; }
+.tab:hover{
+transform:translateY(-3px);
+border-color:var(--accent);
+box-shadow:0 0 18px rgba(0,200,255,.18);
 }
+
+.tab.active{
+background:linear-gradient(180deg,#06253b,#082840);
+border-color:var(--accent);
+box-shadow:0 0 20px rgba(0,200,255,.25);
+}
+
+.tab-icon{
+font-size:22px;
+margin-bottom:6px;
+}
+
+.tab-text{
+font-size:11px;
+font-family:'JetBrains Mono',monospace;
+color:#8acff0;
+}
+
+/* CHAT */
+
+#chat{
+overflow-y:auto;
+padding:12px 0 20px;
+display:flex;
+flex-direction:column;
+gap:16px;
+scroll-behavior:smooth;
+}
+
+#chat::-webkit-scrollbar{
+width:4px;
+}
+
+#chat::-webkit-scrollbar-thumb{
+background:#10304f;
+border-radius:10px;
+}
+
+/* MESSAGE */
+
+.msg{
+display:flex;
+flex-direction:column;
+max-width:78%;
+animation:fade .25s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.msg.user{
+align-self:flex-end;
+}
+
+.msg.bot{
+align-self:flex-start;
+}
+
+.msg-meta{
+font-size:9px;
+font-family:'JetBrains Mono',monospace;
+margin-bottom:5px;
+color:#467896;
+padding:0 4px;
+}
+
+.bubble{
+padding:12px 15px;
+border-radius:16px;
+font-size:13px;
+line-height:1.7;
+font-family:'JetBrains Mono',monospace;
+white-space:pre-wrap;
+word-break:break-word;
+backdrop-filter:blur(8px);
+}
+
+.msg.bot .bubble{
+background:rgba(0,200,255,.06);
+border:1px solid rgba(0,200,255,.18);
+color:#8be7ff;
+border-bottom-left-radius:5px;
+}
+
+.msg.user .bubble{
+background:rgba(110,120,255,.08);
+border:1px solid rgba(120,130,255,.2);
+color:#dbe4ff;
+border-bottom-right-radius:5px;
+}
+
+/* TYPING */
+
+#typing{
+display:none;
+}
+
+#typing.show{
+display:flex;
+flex-direction:column;
+gap:4px;
+}
+
+.typing-bubble{
+padding:12px 16px;
+border-radius:14px;
+border-bottom-left-radius:4px;
+background:rgba(0,200,255,.05);
+border:1px solid rgba(0,200,255,.18);
+display:flex;
+gap:5px;
+width:fit-content;
+}
+
+.typing-bubble span{
+width:6px;
+height:6px;
+border-radius:50%;
+background:var(--accent);
+animation:bounce 1s infinite;
+}
+
+.typing-bubble span:nth-child(2){
+animation-delay:.15s;
+}
+
+.typing-bubble span:nth-child(3){
+animation-delay:.3s;
+}
+
+@keyframes bounce{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-5px)}
+}
+
+/* FOOTER */
+
+footer{
+border-top:1px solid rgba(0,200,255,.1);
+padding-top:10px;
+}
+
+/* QUICK CHIPS */
+
+.quick-chips{
+display:flex;
+gap:6px;
+overflow-x:auto;
+scrollbar-width:none;
+padding-bottom:8px;
+}
+
+.quick-chips::-webkit-scrollbar{
+display:none;
+}
+
+.chip{
+padding:6px 12px;
+border-radius:20px;
+background:#0d1a31;
+border:1px solid rgba(0,200,255,.12);
+font-size:10px;
+font-family:'JetBrains Mono',monospace;
+color:#78a7c8;
+white-space:nowrap;
+cursor:pointer;
+transition:.2s;
+flex-shrink:0;
+}
+
+.chip:hover{
+background:rgba(0,200,255,.1);
+border-color:var(--accent);
+color:var(--accent);
+}
+
+/* INPUT */
+
+.input-row{
+display:flex;
+gap:10px;
+align-items:flex-end;
+}
+
+.textarea-wrap{
+flex:1;
+background:#071120;
+border:1px solid rgba(0,200,255,.15);
+border-radius:14px;
+overflow:hidden;
+}
+
+.textarea-wrap:focus-within{
+border-color:var(--accent);
+box-shadow:0 0 0 3px rgba(0,200,255,.08);
+}
+
+#input{
+width:100%;
+min-height:50px;
+max-height:120px;
+resize:none;
+border:none;
+outline:none;
+background:transparent;
+padding:14px;
+color:#d8f4ff;
+font-family:'JetBrains Mono',monospace;
+font-size:12px;
+line-height:1.5;
+}
+
+#input::placeholder{
+color:#46617e;
+}
+
+#send{
+width:50px;
+height:50px;
+border:none;
+border-radius:14px;
+background:linear-gradient(135deg,#00a2ff,#00d9ff);
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+flex-shrink:0;
+box-shadow:0 0 20px rgba(0,200,255,.35);
+transition:.2s;
+}
+
+#send:hover{
+transform:scale(1.05);
+}
+
+#send svg{
+width:20px;
+fill:white;
+}
+
+.footer-hint{
+text-align:center;
+font-size:9px;
+font-family:'JetBrains Mono',monospace;
+color:#46617e;
+margin-top:8px;
+padding-bottom:4px;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+#app{
+padding:8px;
+}
+
+header{
+padding:4px 0 10px;
+gap:10px;
+}
+
+.logo{
+width:40px;
+height:40px;
+font-size:14px;
+border-radius:12px;
+}
+
+.header-title{
+font-size:18px;
+}
+
+.header-meta{
+display:none;
+}
+
+.status{
+font-size:7px;
+padding:4px 8px;
+}
+
+.tabs{
+gap:8px;
+padding:10px 0;
+}
+
+.tab{
+min-width:72px;
+height:58px;
+border-radius:14px;
+}
+
+.tab-icon{
+font-size:16px;
+margin-bottom:4px;
+}
+
+.tab-text{
+font-size:8px;
+}
+
+.msg{
+max-width:88%;
+}
+
+.bubble{
+font-size:10px;
+line-height:1.6;
+padding:10px;
+}
+
+.quick-chips{
+gap:5px;
+padding-bottom:5px;
+}
+
+.chip{
+font-size:8px;
+padding:5px 9px;
+}
+
+#input{
+min-height:42px;
+font-size:10px;
+padding:11px;
+}
+
+#send{
+width:42px;
+height:42px;
+border-radius:12px;
+}
+
+.footer-hint{
+font-size:7px;
+}
+
+}
+
 </style>
 </head>
+
 <body>
+
 <div id="app">
 
-  <!-- HEADER -->
-  <header>
-    <div class="logo">EB</div>
-    <div class="header-text">
-      <div class="header-title">EDUBOT</div>
-      <div class="header-meta">PDUAM, Dalgaon, Assam &nbsp;·&nbsp; Group A &nbsp;·&nbsp; 6th Sem B.Sc CS &nbsp;·&nbsp; Coordinator: Azgar Ali</div>
-    </div>
-    <div class="header-right">
-      <div class="status"><div class="status-dot"></div>ONLINE</div>
-    </div>
-  </header>
+<header>
 
-  <!-- SUBJECT TABS -->
-  <div class="tabs">
-    <div class="tab active" onclick="askTab(this,'What is Python?')">Python</div>
-    <div class="tab" onclick="askTab(this,'What is DBMS?')">DBMS</div>
-    <div class="tab" onclick="askTab(this,'What is an Operating System?')">OS</div>
-    <div class="tab" onclick="askTab(this,'What is a computer network?')">Networks</div>
-    <div class="tab" onclick="askTab(this,'What is a compiler?')">Compiler Design</div>
-    <div class="tab" onclick="askTab(this,'help')">Help</div>
-  </div>
+<div class="logo">EB</div>
 
-  <!-- CHAT -->
-  <div id="chat">
-    <div id="typing">
-      <div class="typing-meta">EduBot · typing</div>
-      <div class="typing-bubble">
-        <span></span><span></span><span></span>
-      </div>
-    </div>
-  </div>
+<div class="header-info">
+<div class="header-title">EDUBOT</div>
+<div class="header-meta">
+PDUAM · Group A · FYUGP B.Sc CS · Rule-Based AI Assistant
+</div>
+</div>
 
-  <!-- INPUT -->
-  <footer>
-    <div class="quick-chips">
-      <div class="chip" onclick="sendQuick('OOP in Python')">OOP</div>
-      <div class="chip" onclick="sendQuick('SQL joins')">SQL Joins</div>
-      <div class="chip" onclick="sendQuick('Deadlock')">Deadlock</div>
-      <div class="chip" onclick="sendQuick('OSI model')">OSI Model</div>
-      <div class="chip" onclick="sendQuick('Phases of a compiler')">Compiler Phases</div>
-      <div class="chip" onclick="sendQuick('Normalization')">Normalization</div>
-      <div class="chip" onclick="sendQuick('Virtual memory')">Virtual Memory</div>
-      <div class="chip" onclick="sendQuick('Lambda function')">Lambda</div>
-    </div>
-    <div class="input-row">
-      <div class="textarea-wrap">
-        <textarea id="input" placeholder="Ask a CS question… (Enter to send, Shift+Enter for new line)"></textarea>
-      </div>
-      <button id="send" title="Send message">
-        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-      </button>
-    </div>
-    <div class="footer-hint">
-      Rule-Based AI Chatbot &nbsp;·&nbsp; Python · DBMS · OS · Networks · Compiler Design
-    </div>
-  </footer>
+<div class="status">
+<div class="dot"></div>
+ONLINE
+</div>
 
-</div><!-- #app -->
+</header>
+
+<div class="tabs">
+
+<div class="tab active" onclick="askTab(this,'What is Python?')">
+<div class="tab-icon">🐍</div>
+<div class="tab-text">PYTHON</div>
+</div>
+
+<div class="tab" onclick="askTab(this,'What is DBMS?')">
+<div class="tab-icon">🗄️</div>
+<div class="tab-text">DBMS</div>
+</div>
+
+<div class="tab" onclick="askTab(this,'Explain Operating System')">
+<div class="tab-icon">💻</div>
+<div class="tab-text">OS</div>
+</div>
+
+<div class="tab" onclick="askTab(this,'OSI model')">
+<div class="tab-icon">🌐</div>
+<div class="tab-text">NETWORKS</div>
+</div>
+
+<div class="tab" onclick="askTab(this,'What is compiler?')">
+<div class="tab-icon">⚙️</div>
+<div class="tab-text">COMPILER</div>
+</div>
+
+<div class="tab" onclick="askTab(this,'help')">
+<div class="tab-icon">❓</div>
+<div class="tab-text">HELP</div>
+</div>
+
+</div>
+
+<div id="chat">
+
+<div id="typing">
+<div class="msg-meta">EDUBOT · typing</div>
+<div class="typing-bubble">
+<span></span>
+<span></span>
+<span></span>
+</div>
+</div>
+
+</div>
+
+<footer>
+
+<div class="quick-chips">
+
+<div class="chip" onclick="sendQuick('OOP')">OOP</div>
+<div class="chip" onclick="sendQuick('SQL joins')">SQL</div>
+<div class="chip" onclick="sendQuick('Deadlock')">Deadlock</div>
+<div class="chip" onclick="sendQuick('OSI model')">OSI</div>
+<div class="chip" onclick="sendQuick('Compiler phases')">Compiler</div>
+<div class="chip" onclick="sendQuick('Normalization')">Normalization</div>
+<div class="chip" onclick="sendQuick('Virtual memory')">Memory</div>
+
+</div>
+
+<div class="input-row">
+
+<div class="textarea-wrap">
+<textarea id="input" placeholder="Ask a CS question..."></textarea>
+</div>
+
+<button id="send">
+
+<svg viewBox="0 0 24 24">
+<path d="M2 21L23 12L2 3L2 10L17 12L2 14Z"/>
+</svg>
+
+</button>
+
+</div>
+
+<div class="footer-hint">
+EDUBOT · AI Academic Assistant
+</div>
+
+</footer>
+
+</div>
 
 <script>
-const chatEl  = document.getElementById('chat');
-const inputEl = document.getElementById('input');
-const sendBtn = document.getElementById('send');
-const typingEl= document.getElementById('typing');
 
-function timestamp() {
-  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
+const chatEl=document.getElementById('chat');
+const inputEl=document.getElementById('input');
+const sendBtn=document.getElementById('send');
+const typingEl=document.getElementById('typing');
 
-function appendMsg(text, role) {
-  const msg  = document.createElement('div');
-  msg.className = `msg ${role}`;
-
-  const meta = document.createElement('div');
-  meta.className = 'msg-meta';
-  meta.textContent = role === 'user'
-    ? `YOU  ·  ${timestamp()}`
-    : `EDUBOT  ·  ${timestamp()}`;
-
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  bubble.textContent = text;
-
-  msg.appendChild(meta);
-  msg.appendChild(bubble);
-  chatEl.insertBefore(msg, typingEl);
-  chatEl.scrollTop = chatEl.scrollHeight;
-}
-
-function setTyping(on) {
-  typingEl.classList.toggle('show', on);
-  chatEl.scrollTop = chatEl.scrollHeight;
-}
-
-async function send(text) {
-  text = text.trim();
-  if (!text) return;
-
-  appendMsg(text, 'user');
-  inputEl.value = '';
-  inputEl.style.height = 'auto';
-  sendBtn.disabled = true;
-  setTyping(true);
-
-  try {
-    const res  = await fetch('/chat', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ message: text })
-    });
-    const data = await res.json();
-    setTyping(false);
-    appendMsg(data.response, 'bot');
-  } catch {
-    setTyping(false);
-    appendMsg('⚠  Could not reach the server. Make sure Flask is running.', 'bot');
-  }
-
-  sendBtn.disabled = false;
-  inputEl.focus();
-}
-
-function sendQuick(t) { send(t); }
-
-function askTab(el, t) {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  el.classList.add('active');
-  send(t);
-}
-
-/* keyboard */
-inputEl.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(inputEl.value); }
+function timestamp(){
+return new Date().toLocaleTimeString([],{
+hour:'2-digit',
+minute:'2-digit'
 });
-/* auto-resize */
-inputEl.addEventListener('input', () => {
-  inputEl.style.height = 'auto';
-  inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + 'px';
-});
-sendBtn.addEventListener('click', () => send(inputEl.value));
+}
 
-/* welcome message */
-window.addEventListener('load', () => {
-  setTyping(true);
-  setTimeout(() => {
-    setTyping(false);
-    appendMsg(
-      "Hello! I am EduBot — your CS academic assistant.\n\n" +
-      "I can help with:\n" +
-      "  Python           |  DBMS\n" +
-      "  Operating Systems|  Computer Networks\n" +
-      "  Compiler Design\n\n" +
-      "Click a subject tab above, use a quick chip,\n" +
-      "or just type your question!", 'bot'
-    );
-  }, 900);
+function appendMsg(text,role){
+
+const msg=document.createElement('div');
+msg.className=`msg ${role}`;
+
+const meta=document.createElement('div');
+meta.className='msg-meta';
+meta.textContent=
+role==='user'
+?`YOU · ${timestamp()}`
+:`EDUBOT · ${timestamp()}`;
+
+const bubble=document.createElement('div');
+bubble.className='bubble';
+bubble.textContent=text;
+
+msg.appendChild(meta);
+msg.appendChild(bubble);
+
+chatEl.insertBefore(msg,typingEl);
+
+chatEl.scrollTop=chatEl.scrollHeight;
+}
+
+function setTyping(on){
+typingEl.classList.toggle('show',on);
+chatEl.scrollTop=chatEl.scrollHeight;
+}
+
+async function send(text){
+
+text=text.trim();
+
+if(!text)return;
+
+appendMsg(text,'user');
+
+inputEl.value='';
+inputEl.style.height='auto';
+
+setTyping(true);
+
+try{
+
+const res=await fetch('/chat',{
+method:'POST',
+headers:{
+'Content-Type':'application/json'
+},
+body:JSON.stringify({
+message:text
+})
 });
+
+const data=await res.json();
+
+setTyping(false);
+
+appendMsg(data.response,'bot');
+
+}catch{
+
+setTyping(false);
+
+appendMsg(
+'⚠ Server connection failed.',
+'bot'
+);
+
+}
+
+}
+
+function sendQuick(t){
+send(t);
+}
+
+function askTab(el,t){
+
+document
+.querySelectorAll('.tab')
+.forEach(x=>x.classList.remove('active'));
+
+el.classList.add('active');
+
+send(t);
+
+}
+
+inputEl.addEventListener('keydown',e=>{
+
+if(e.key==='Enter'&&!e.shiftKey){
+
+e.preventDefault();
+
+send(inputEl.value);
+
+}
+
+});
+
+inputEl.addEventListener('input',()=>{
+
+inputEl.style.height='auto';
+
+inputEl.style.height=
+Math.min(inputEl.scrollHeight,120)+'px';
+
+});
+
+sendBtn.addEventListener('click',()=>send(inputEl.value));
+
+window.addEventListener('load',()=>{
+
+setTyping(true);
+
+setTimeout(()=>{
+
+setTyping(false);
+
+appendMsg(
+
+"👋 Welcome to EduBot!\n\n"+
+"I can help you with:\n\n"+
+"• Python\n"+
+"• DBMS\n"+
+"• Operating Systems\n"+
+"• Computer Networks\n"+
+"• Compiler Design\n\n"+
+"Ask your question below.",
+
+'bot'
+
+);
+
+},900);
+
+});
+
 </script>
+
 </body>
 </html>
