@@ -29,23 +29,29 @@ box-sizing:border-box;
 
 html,body{
 height:100%;
-overflow:hidden;
 font-family:'Rajdhani',sans-serif;
 background:
 radial-gradient(circle at top, rgba(0,200,255,.12), transparent 30%),
 linear-gradient(180deg,#020817,#07101d);
 color:var(--text);
+overflow:hidden;
+}
+
+body{
+position:fixed;
+width:100%;
 }
 
 /* APP */
 
 #app{
-height:100vh;
+height:100dvh;
 display:grid;
 grid-template-rows:auto auto 1fr auto;
 max-width:980px;
 margin:auto;
 padding:10px;
+overflow:hidden;
 }
 
 /* HEADER */
@@ -308,6 +314,7 @@ animation-delay:.3s;
 footer{
 border-top:1px solid rgba(0,200,255,.1);
 padding-top:10px;
+background:#020817;
 }
 
 /* QUICK CHIPS */
@@ -350,6 +357,10 @@ color:var(--accent);
 display:flex;
 gap:10px;
 align-items:flex-end;
+position:sticky;
+bottom:0;
+background:#020817;
+padding-bottom:4px;
 }
 
 .textarea-wrap{
@@ -423,6 +434,7 @@ padding-bottom:4px;
 
 #app{
 padding:8px;
+height:100dvh;
 }
 
 header{
@@ -470,8 +482,12 @@ margin-bottom:4px;
 font-size:8px;
 }
 
+#chat{
+padding-bottom:20px;
+}
+
 .msg{
-max-width:88%;
+max-width:92%;
 }
 
 .bubble{
@@ -490,20 +506,26 @@ font-size:8px;
 padding:5px 9px;
 }
 
+footer{
+padding-bottom:env(safe-area-inset-bottom);
+}
+
 #input{
-min-height:42px;
-font-size:10px;
-padding:11px;
+min-height:44px;
+max-height:90px;
+font-size:11px;
+padding:12px;
 }
 
 #send{
-width:42px;
-height:42px;
+width:44px;
+height:44px;
 border-radius:12px;
 }
 
 .footer-hint{
 font-size:7px;
+margin-bottom:2px;
 }
 
 }
@@ -522,7 +544,7 @@ font-size:7px;
 <div class="header-info">
 <div class="header-title">EDUBOT</div>
 <div class="header-meta">
-PDUAM · Group A · FYUGP B.Sc CS · Rule-Based AI Assistant
+PDUAM · Group A · FYUGP B.Sc CS
 </div>
 </div>
 
@@ -570,12 +592,17 @@ ONLINE
 <div id="chat">
 
 <div id="typing">
-<div class="msg-meta">EDUBOT · typing</div>
+
+<div class="msg-meta">
+EDUBOT · typing
+</div>
+
 <div class="typing-bubble">
 <span></span>
 <span></span>
 <span></span>
 </div>
+
 </div>
 
 </div>
@@ -590,7 +617,6 @@ ONLINE
 <div class="chip" onclick="sendQuick('OSI model')">OSI</div>
 <div class="chip" onclick="sendQuick('Compiler phases')">Compiler</div>
 <div class="chip" onclick="sendQuick('Normalization')">Normalization</div>
-<div class="chip" onclick="sendQuick('Virtual memory')">Memory</div>
 
 </div>
 
@@ -639,6 +665,7 @@ msg.className=`msg ${role}`;
 
 const meta=document.createElement('div');
 meta.className='msg-meta';
+
 meta.textContent=
 role==='user'
 ?`YOU · ${timestamp()}`
@@ -646,6 +673,7 @@ role==='user'
 
 const bubble=document.createElement('div');
 bubble.className='bubble';
+
 bubble.textContent=text;
 
 msg.appendChild(meta);
@@ -657,7 +685,9 @@ chatEl.scrollTop=chatEl.scrollHeight;
 }
 
 function setTyping(on){
+
 typingEl.classList.toggle('show',on);
+
 chatEl.scrollTop=chatEl.scrollHeight;
 }
 
@@ -677,13 +707,17 @@ setTyping(true);
 try{
 
 const res=await fetch('/chat',{
+
 method:'POST',
+
 headers:{
 'Content-Type':'application/json'
 },
+
 body:JSON.stringify({
 message:text
 })
+
 });
 
 const data=await res.json();
@@ -718,7 +752,6 @@ document
 el.classList.add('active');
 
 send(t);
-
 }
 
 inputEl.addEventListener('keydown',e=>{
