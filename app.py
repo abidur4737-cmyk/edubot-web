@@ -1542,7 +1542,7 @@ RULES = [
             "FYUGP B.Sc Computer Science (6th Semester)\n"
             "PDUAM, Dalgaon, Assam.\n\n"
             "Project Coordinator : Azgar Ali\n"
-            "Group Members       : Mahmadul Hussain, Jalal Hoque,\n"
+            "Group Members       : Mahmadul Hussain, Jalal Hoque\n"
             "                      Abidur Rahman, Toufiq",
         ],
     },
